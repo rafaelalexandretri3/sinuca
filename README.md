@@ -1,7 +1,9 @@
 # Sinuca Bola 8
 
 Sinuca (regra Bola 8) para jogar no navegador: contra o robô ou online com
-amigos, cada um no seu computador. Tudo num arquivo só, o `index.html`.
+amigos, cada um no seu computador, em 1 contra 1 ou em duplas. Tudo num
+arquivo só, o `index.html`, com cara de mesa de boteco: pano verde, madeira
+de imbuia, chão de ladrilho hidráulico e as telas pintadas como placa de bar.
 
 ## Como abrir
 
@@ -19,8 +21,34 @@ amigos, cada um no seu computador. Tudo num arquivo só, o `index.html`.
 3. O amigo abre o link, digita o nome e clica em **Entrar**: ele toma o
    lugar do robô. Quem entrar depois fica na **plateia** (assiste e manda
    reações).
-4. O anfitrião escolhe a linha de mira (completa ou curta) e clica em
-   **Começar**. Na revanche, a saída alterna.
+4. O anfitrião escolhe o **modo** (1 contra 1 ou duplas) e a **linha de
+   mira** (completa ou curta; vale para a mesa toda, e cada um só vê a linha
+   na própria vez) e clica em **Começar**. Na revanche, a saída alterna.
+
+## Duplas
+
+- Quatro cadeiras: Dupla A e Dupla B. Lugar vazio fica com o robô. O
+  anfitrião usa **Trocar parceiros** para montar as duplas.
+- Quem encaçapa continua batendo até errar. Quando a vez volta para a
+  dupla, bate o parceiro: a ordem é A1, B1, A2, B2…
+- Contra o robô também dá: escolha "Duplas" na tela inicial e você joga com
+  um robô contra dois.
+
+## Plateia
+
+Quem entra com **Só assistir** (ou chega com as cadeiras cheias) ganha um
+painel com três brincadeiras, como no Soma Nove:
+
+- **Palpite:** quem encaçapa a próxima bola (1 ponto) e quem vence a partida
+  (3 pontos; fecha quando alguém chega na 8).
+- **Queda de braço:** desafie alguém da plateia ou o Robô Braço-de-Ferro.
+  Clique rápido (ou Espaço) para puxar; quem ganha leva 2 pontos.
+- **Torcida:** o 📣 aparece ao lado do nome do jogador para todo mundo.
+
+E todo mundo, jogador ou plateia, pode **zoar**: tomate, ovo, torta,
+chinelo, rosa e confete voam até o nome de quem você escolher (quem é
+atingido leva a mancha na tela inteira), e o **Falar** manda um balão.
+O robô às vezes devolve.
 
 Quedas: se o anfitrião cair, o outro jogador assume a sala sozinho e a
 partida continua. Se um jogador cair, em 15 segundos o robô joga por ele até
@@ -63,6 +91,11 @@ plateia também pode clicar em **Entrar no lugar**.
 - O robô testa as jogadas no próprio simulador antes de bater. No Difícil
   ele também pensa onde a branca vai parar; o erro de mira diminui com a
   dificuldade.
+- Os sons são sintetizados na hora (nenhum arquivo de áudio): o estalo das
+  bolas é uma soma de ressonâncias curtas e agudas, como numa bola de resina
+  de verdade, mais uma batida seca no começo; a tabela, a caçapa e o taco
+  têm cada um o seu. Tem eco leve de salão, o som vem do lado da mesa onde
+  aconteceu e o rolar das bolas acompanha a velocidade.
 - A biblioteca de conexão (PeerJS 1.5.5, licença MIT) está embutida no
   arquivo, igual ao Soma Nove; as salas passam pelo servidor público
   0.peerjs.com.
