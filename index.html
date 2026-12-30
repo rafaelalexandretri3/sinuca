@@ -498,13 +498,14 @@ function rack(){
   for(const s of slots) out.push({n:s.n,x:r3(s.x),y:r3(s.y),on:true});
   return out;
 }
-// Par e ímpar: 2 a 15 no triângulo (o meio, onde ficaria a 8, fica vazio) e a
+// Par e ímpar: 2 a 15 no triângulo, que fica cheio e sem a ponta (14 bolas
+// em 4 fileiras, 2+3+4+5; o lugar da ponta, na marca, fica vazio) e a
 // 1 encostada na tabela da cabeceira, do lado oposto ao triângulo.
 const ACE_SPOT={x:R+0.3,y:H/2};
 function rackPar(){
   const g=0.12, dx=Math.sqrt(3)*(R+g), dy=2*(R+g), nums=shuffle([2,3,4,5,6,7,8,9,10,11,12,13,14,15]);
   const out=[{n:0,x:HEAD.x,y:HEAD.y,on:true},{n:1,x:ACE_SPOT.x,y:ACE_SPOT.y,on:true}];
-  for(let i=0;i<5;i++) for(let j=0;j<=i;j++){ if(i===2&&j===1) continue; out.push({n:nums.pop(),x:r3(FOOT.x+i*dx),y:r3(FOOT.y+(j-i/2)*dy),on:true}); }
+  for(let i=0;i<5;i++) for(let j=0;j<=i;j++){ if(i===0) continue; out.push({n:nums.pop(),x:r3(FOOT.x+i*dx),y:r3(FOOT.y+(j-i/2)*dy),on:true}); }
   return out;
 }
 function startGame(){

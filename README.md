@@ -87,7 +87,7 @@ Escolha "Par e ímpar" em **Regras** (na tela inicial, contra o robô, ou no
 saguão da sala). Segue o regulamento de campeonato de par ou ímpar, com o
 que foi combinado para a mesa do jogo:
 
-- As bolas de 2 a 15 vão no triângulo (o meio fica vazio) e se dividem em
+- As bolas de 2 a 15 vão no triângulo, cheio e sem a ponta, e se dividem em
   **pares** e **ímpares**. A **1** amarela é o ás: fica encostada na tabela
   do lado oposto ao triângulo e é a última a cair.
 - A branca sai sempre do ponto do meio da linha; não há bola na mão. A
