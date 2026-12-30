@@ -91,11 +91,23 @@ plateia também pode clicar em **Entrar no lugar**.
 - O robô testa as jogadas no próprio simulador antes de bater. No Difícil
   ele também pensa onde a branca vai parar; o erro de mira diminui com a
   dificuldade.
-- Os sons são sintetizados na hora (nenhum arquivo de áudio): o estalo das
-  bolas é uma soma de ressonâncias curtas e agudas, como numa bola de resina
-  de verdade, mais uma batida seca no começo; a tabela, a caçapa e o taco
-  têm cada um o seu. Tem eco leve de salão, o som vem do lado da mesa onde
-  aconteceu e o rolar das bolas acompanha a velocidade.
+- O estalo entre as bolas e a tacada são gravações reais de sinuca,
+  recortadas e guardadas dentro do próprio arquivo. A força da batida muda o
+  volume e deixa o som um pouco mais abafado quando a batida é fraca, como na
+  mesa de verdade. A tabela, a caçapa e a bola correndo na canaleta até a
+  gaveta são sintetizadas. O som vem do lado da mesa onde aconteceu, e o
+  rolar das bolas acompanha a velocidade.
+
+## Créditos dos sons
+
+Gravações do [Freesound](https://freesound.org), todas com licença CC0
+(domínio público), recortadas para o jogo:
+
+- "billiard ball clack", de Za-Games
+- "Pool balls.wav", de bsumusictech
+- "pool_break.wav", de reg7783
+- "SPRTIndor_Billiards Cue Strike x 3", de harrisonlace
+- "BILLIARD pool shots- CsG.wav", de csaszi
 - A biblioteca de conexão (PeerJS 1.5.5, licença MIT) está embutida no
   arquivo, igual ao Soma Nove; as salas passam pelo servidor público
   0.peerjs.com.
