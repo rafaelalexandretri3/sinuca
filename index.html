@@ -268,6 +268,7 @@ body.cd-gag .gag,body.cd-emo #btnTalk,body.cd-cheer .cheerbtn{opacity:.35;pointe
       <li>A branca sai sempre do ponto do meio da linha. A primeira bola que cair, já na saída, define o seu grupo, mesmo se a branca cair junto (a bola é sua e a falta tira a menor do adversário). Se caírem uma par e uma ímpar, vale a primeira e a vez passa, sem penalidade.</li>
       <li><b>Falta</b> (a branca cair, não acertar bola nenhuma, acertar primeiro uma bola do adversário ou a 1 antes da hora): sai da mesa a <b>menor bola do adversário</b> e a vez passa. A branca fica onde parou; se caiu, volta para o ponto do meio. Bola do adversário que cair conta para ele.</li>
       <li><b>A 1:</b> terminadas as suas, mate a 1 em qualquer caçapa e vença. Perde quem deixar a 1 cair antes da hora. Se ela cair junto com uma falta no fim e o adversário ainda tiver 2 bolas ou mais, ela volta, sai a menor dele e a vez passa; se ele tiver só uma ou nenhuma, perde. Na saída, a 1 só volta para o lugar.</li>
+      <li><b>Falta com o adversário só na 1:</b> se ele já terminou as dele e só falta a 1, qualquer falta sua tira a 1 da mesa e ele vence.</li>
     </ul>
     <p><b>Zoeira e plateia:</b></p>
     <ul>
@@ -574,7 +575,8 @@ function evaluate(g,pi,start,res,called){
    - terminadas as suas, mata a 1 em qualquer caçapa e vence;
    - a 1 caindo antes da hora perde. Caindo com falta depois de terminar as
      suas: perde, a menos que o adversário ainda tenha 2 ou mais bolas; aí a 1
-     volta, sai a menor dele e a vez passa. Na saída ela só volta para o lugar. */
+     volta, sai a menor dele e a vez passa. Na saída ela só volta para o lugar.
+   - falta (qualquer uma) quando o adversário só tem a 1: sai a 1 e ele vence. */
 function evalPar(g,pi,start,res){
   const ev=res.ev, mine=g.groups[pi];
   const left=(bs,gr)=>bs.filter(b=>b.on&&grpOf(b.n,g)===gr).length;
@@ -601,9 +603,12 @@ function evalPar(g,pi,start,res){
     else if(clearedBefore&&left(res.balls,otherGrp(mine))>=2) aceBack=true;
     else result="lose";
   }
+  // falta com o adversário só na 1: a penalidade tira a 1 e ele vence
+  let aceGift=false;
+  if(result==="next"&&foul&&grp&&left(res.balls,otherGrp(grp))===0&&res.balls.some(b=>b.on&&b.n===1)){ result="lose"; aceGift=true; }
   // caíram uma de cada ao definir o grupo: a vez passa, sem penalidade
   if(result==="next"&&!foul&&!mixed&&!!grp&&pocketed.some(n=>grpOf(n,g)===grp)) result="again";
-  return {foul,result,assign,mixed,cueIn,eight:ace,clearedBefore,aceBack,eightK:-1,called:-1};
+  return {foul,result,assign,mixed,aceGift,cueIn,eight:ace,clearedBefore,aceBack,eightK:-1,called:-1};
 }
 function applyPar(pi,start,res,J){
   const o=1-pi, me=G.players[G.shooter], wasBreak=G.isBreak, dbl=isDouble(G);
@@ -613,6 +618,7 @@ function applyPar(pi,start,res,J){
     const w=J.result==="win"?pi:o, wn=teamName(G,w), vb=dbl?"venceram":"venceu";
     let why;
     if(J.result==="win") why=dbl?`${me.name} matou a 1: ${wn} ${vb}!`:`${me.name} matou a 1 e venceu!`;
+    else if(J.aceGift){ const one=G.balls.find(b=>b.n===1); one.on=false; why=`Falta de ${me.name}: ${J.foul}. Só restava a 1 para ${wn}: sai a 1 e ${wn} ${vb}!`; }
     else if(!J.clearedBefore) why=`${me.name} deixou a 1 cair antes da hora. ${wn} ${vb}!`;
     else why=`${me.name} encaçapou a 1 com falta (${J.foul}). ${wn} ${vb}!`;
     G.phase="over"; G.winner=w; G.scores[w]++; G.breaker=1-G.breaker; G.isBreak=false;

@@ -105,6 +105,8 @@ que foi combinado para a mesa do jogo:
   deixar a 1 cair antes da hora. Se ela cair com falta no fim e o adversário
   ainda tiver 2 bolas ou mais, ela volta, sai a menor dele e a vez passa; com
   uma ou nenhuma, perde. Na saída, a 1 só volta para o lugar.
+- Se o adversário já terminou as dele e só falta a 1, qualquer falta sua
+  (inclusive a branca cair) tira a 1 da mesa e ele vence.
 
 ## Como funciona por dentro
 
