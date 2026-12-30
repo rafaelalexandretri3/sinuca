@@ -91,7 +91,10 @@ que foi combinado para a mesa do jogo:
   **pares** e **ímpares**. A **1** amarela é o ás: fica encostada na tabela
   do lado oposto ao triângulo e é a última a cair.
 - A branca sai sempre do ponto do meio da linha; não há bola na mão. A
-  primeira bola que cair sem falta, já na saída, define o grupo.
+  primeira bola que cair, já na saída, define o grupo. Vale mesmo se a
+  branca cair junto ("matou e se suicidou"): a bola é de quem matou, a vez
+  passa e sai a menor do adversário. Se caírem uma par e uma ímpar, vale a
+  primeira, e a vez passa sem penalidade.
 - Encaçapou uma sua sem falta, joga de novo. Bola do adversário que cair
   conta para ele.
 - **Falta** (branca cair, não acertar nada, acertar primeiro bola do
