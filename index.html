@@ -178,6 +178,11 @@ body.cd-gag .gag,body.cd-emo #btnTalk,body.cd-cheer .cheerbtn{opacity:.35;pointe
         <option value="single">1 contra 1</option><option value="double">Duplas: você e um robô contra dois</option>
       </select>
     </div>
+    <div class="row">
+      <select id="rulesIn" aria-label="Regras contra o robô">
+        <option value="eight">Regras: Bola 8 (lisas e listradas)</option><option value="par">Regras: Par e ímpar (a bola 1 é o ás)</option>
+      </select>
+    </div>
     <button class="btn pri" id="btnBot">Jogar contra o robô</button>
     <div class="sep">online com amigos</div>
     <button class="btn ok" id="btnCreate">Criar sala</button>
@@ -248,7 +253,7 @@ body.cd-gag .gag,body.cd-emo #btnTalk,body.cd-cheer .cheerbtn{opacity:.35;pointe
       <li><b>Efeito:</b> clique na bola branca da esquerda. Em cima = a branca segue depois da batida; embaixo = volta (puxada); dos lados = muda o rebote na tabela.</li>
       <li><b>No celular:</b> toque e arraste na mesa para mirar; use a barra de força para bater.</li>
     </ul>
-    <p><b>Regras:</b></p>
+    <p><b>Regras da Bola 8:</b></p>
     <ul>
       <li>A saída é com bola na mão atrás da linha. Depois da saída a mesa está <b>aberta</b>: o primeiro a encaçapar uma bola fica com o grupo dela.</li>
       <li>Encaçapou uma bola sua sem falta? Joga de novo. Senão, a vez passa.</li>
@@ -256,6 +261,13 @@ body.cd-gag .gag,body.cd-emo #btnTalk,body.cd-cheer .cheerbtn{opacity:.35;pointe
       <li>Com bola na mão, arraste a branca e clique para soltar; clique nela de novo para mudar de lugar antes de bater.</li>
       <li><b>Duplas:</b> lugares alternados formam as duplas. A vez passa de dupla para dupla e, dentro da dupla, alterna entre os parceiros (A1, B1, A2, B2…). Quem encaçapa uma bola da dupla continua até errar.</li>
       <li><b>A 8:</b> antes de mirar nela, escolha a caçapa (clique perto da caçapa; o jogo sugere uma). Perde quem encaçapar a 8 antes de terminar as suas, em outra caçapa, ou junto com uma falta. Se a 8 cair na saída, ela volta para a marca e o jogo segue.</li>
+    </ul>
+    <p><b>Par e ímpar</b> (escolha em <b>Regras</b> antes de começar):</p>
+    <ul>
+      <li>As bolas de 2 a 15 vão no triângulo e se dividem em <b>pares</b> e <b>ímpares</b>. A <b>1</b> amarela é o ás: fica encostada na tabela do lado oposto ao triângulo e é a última a cair.</li>
+      <li>A branca sai sempre do ponto do meio da linha. A primeira bola que cair sem falta, já na saída, define o seu grupo.</li>
+      <li><b>Falta</b> (a branca cair, não acertar bola nenhuma, acertar primeiro uma bola do adversário ou a 1 antes da hora): sai da mesa a <b>menor bola do adversário</b> e a vez passa. A branca fica onde parou; se caiu, volta para o ponto do meio. Bola do adversário que cair conta para ele.</li>
+      <li><b>A 1:</b> terminadas as suas, mate a 1 em qualquer caçapa e vença. Perde quem deixar a 1 cair antes da hora. Se ela cair junto com uma falta no fim e o adversário ainda tiver 2 bolas ou mais, ela volta, sai a menor dele e a vez passa; se ele tiver só uma ou nenhuma, perde. Na saída, a 1 só volta para o lugar.</li>
     </ul>
     <p><b>Zoeira e plateia:</b></p>
     <ul>
@@ -296,13 +308,39 @@ seg(CC,H,CC-JAW,H+JAW); seg(0,H-CC,-JAW,H-CC+JAW);
 seg(W-CC,H,W-CC+JAW,H+JAW); seg(W,H-CC,W+JAW,H-CC+JAW);
 seg(W/2-SS,0,W/2-SS+14,-40); seg(W/2+SS,0,W/2+SS-14,-40);
 seg(W/2-SS,H,W/2-SS+14,H+40); seg(W/2+SS,H,W/2+SS-14,H+40);
+// Pontas das tabelas nas bocas: arredondadas como o couro de verdade. Cada
+// ponta vira um arco tangente à tabela e à boca (um "nariz" redondo onde a
+// bola bate). Só raiz quadrada nas contas, para dar o mesmo em todo navegador.
+const NOSE_CORNER=40, NOSE_SIDE=30, NOSES=[];
+(function(){
+  const same=(ax,ay,bx,by)=>Math.abs(ax-bx)<1e-9&&Math.abs(ay-by)<1e-9;
+  const trim=(s,px,py,ux,uy,tl)=>{ if(same(s.ax,s.ay,px,py)){ s.ax=px+ux*tl; s.ay=py+uy*tl; } else { s.bx=px+ux*tl; s.by=py+uy*tl; } s.dx=s.bx-s.ax; s.dy=s.by-s.ay; s.L2=s.dx*s.dx+s.dy*s.dy; };
+  for(let j=6;j<SEGS.length;j++){ const jw=SEGS[j], px=jw.ax, py=jw.ay;
+    const i=SEGS.findIndex((r,k)=>k<6&&(same(r.ax,r.ay,px,py)||same(r.bx,r.by,px,py))); if(i<0) continue;
+    const rl=SEGS[i], ox=same(rl.ax,rl.ay,px,py)?rl.bx:rl.ax, oy=same(rl.ax,rl.ay,px,py)?rl.by:rl.ay;
+    let u1x=ox-px, u1y=oy-py; const l1=Math.sqrt(u1x*u1x+u1y*u1y); u1x/=l1; u1y/=l1;
+    let u2x=jw.dx, u2y=jw.dy; const l2=Math.sqrt(jw.L2); u2x/=l2; u2y/=l2;
+    const co=u1x*u2x+u1y*u2y, rho=(py===0||py===H)&&Math.abs(px-W/2)<SS+1?NOSE_SIDE:NOSE_CORNER;
+    const tl=rho*Math.sqrt((1+co)/(1-co)), cd=rho/Math.sqrt((1-co)/2);
+    let bx=u1x+u2x, by=u1y+u2y; const bl=Math.sqrt(bx*bx+by*by); bx/=bl; by/=bl;
+    trim(rl,px,py,u1x,u1y,tl); trim(jw,px,py,u2x,u2y,tl);
+    NOSES.push({x:px+bx*cd,y:py+by*cd,r:rho,px,py,rx:px+u1x*tl,ry:py+u1y*tl,jx:px+u2x*tl,jy:py+u2y*tl});
+  }
+})();
 
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const SK="sinuca8.";
-function grpOf(n){ return n===0?"cue":n===8?"eight":n<8?"solid":"stripe"; }
-const GRP_NAME={solid:"lisas",stripe:"listradas"};
+// Duas regras: "eight" (Bola 8: lisas x listradas, a 8 no fim) e "par" (par e
+// ímpar: 2 a 15 divididas em pares e ímpares, a 1 amarela é o ás do fim).
+// O grupo "eight" é sempre a bola final, seja a 8 ou a 1.
+function isPar(g){ return !!g&&g.rules==="par"; }
+function aceOf(g){ return isPar(g)?1:8; }
+function grpOf(n,g){ if(isPar(g)) return n===0?"cue":n===1?"eight":n%2?"odd":"even"; return n===0?"cue":n===8?"eight":n<8?"solid":"stripe"; }
+function otherGrp(gr){ return {solid:"stripe",stripe:"solid",even:"odd",odd:"even"}[gr]; }
+const GRP_NAME={solid:"lisas",stripe:"listradas",even:"pares",odd:"ímpares"};
+const GRP_NUMS={solid:[1,2,3,4,5,6,7],stripe:[9,10,11,12,13,14,15],even:[2,4,6,8,10,12,14],odd:[3,5,7,9,11,13,15]};
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function gauss(){ let u=0,v=0; while(!u) u=Math.random(); while(!v) v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
 function r3(v){ return Math.round(v*1000)/1000; }
@@ -324,6 +362,17 @@ function strike(st,shot){
   cb.vx=shot.dx*V; cb.vy=shot.dy*V;
   cb.rx=1.25*shot.sy*V*shot.dx; cb.ry=1.25*shot.sy*V*shot.dy;
   cb.sz=-1.25*shot.sx*V; cb.mv=true;
+}
+function cushBounce(b,nx,ny,ev,fx){
+  const vn=b.vx*nx+b.vy*ny;
+  if(vn>=0) return;
+  const jn=-(1+E_CUSH)*vn; b.vx+=jn*nx; b.vy+=jn*ny;
+  const tx=-ny, ty=nx, ut=b.vx*tx+b.vy*ty-b.sz, lim=MU_CUSH*jn;
+  let jt=-ut/3.5; jt=jt>lim?lim:jt<-lim?-lim:jt;
+  b.vx+=jt*tx; b.vy+=jt*ty; b.sz-=2.5*jt;
+  const rn=b.rx*nx+b.ry*ny; if(rn<0){ b.rx-=1.6*rn*nx; b.ry-=1.6*rn*ny; }
+  if(ev&&ev.first!==null) ev.railAfter=true;
+  if(fx) fx("cush",-vn,b.x,b.y);
 }
 function stepPhys(st,ev,fx){
   const B=st.b, n=B.length; let moving=false;
@@ -372,16 +421,14 @@ function stepPhys(st,ev,fx){
         if(d2>=R*R||d2<1e-12) continue;
         const d=Math.sqrt(d2); nx/=d; ny/=d;
         b.x=qx+nx*R; b.y=qy+ny*R;
-        const vn=b.vx*nx+b.vy*ny;
-        if(vn<0){
-          const jn=-(1+E_CUSH)*vn; b.vx+=jn*nx; b.vy+=jn*ny;
-          const tx=-ny, ty=nx, ut=b.vx*tx+b.vy*ty-b.sz, lim=MU_CUSH*jn;
-          let jt=-ut/3.5; jt=jt>lim?lim:jt<-lim?-lim:jt;
-          b.vx+=jt*tx; b.vy+=jt*ty; b.sz-=2.5*jt;
-          const rn=b.rx*nx+b.ry*ny; if(rn<0){ b.rx-=1.6*rn*nx; b.ry-=1.6*rn*ny; }
-          if(ev&&ev.first!==null) ev.railAfter=true;
-          if(fx) fx("cush",-vn,b.x,b.y);
-        }
+        cushBounce(b,nx,ny,ev,fx);
+      }
+      for(let k=0;k<NOSES.length;k++){ const q=NOSES[k], rr=R+q.r;
+        let nx=b.x-q.x, ny=b.y-q.y; const d2=nx*nx+ny*ny;
+        if(d2>=rr*rr||d2<1e-12) continue;
+        const d=Math.sqrt(d2); nx/=d; ny/=d;
+        b.x=q.x+nx*rr; b.y=q.y+ny*rr;
+        cushBounce(b,nx,ny,ev,fx);
       }
       for(let k=0;k<6;k++){ const p=POCKETS[k], dx=b.x-p.x, dy=b.y-p.y;
         if(dx*dx+dy*dy<p.r*p.r){ b.on=false; b.mv=false; if(ev) ev.pocketed.push({n:b.n,k}); if(fx) fx("pocket",Math.sqrt(b.vx*b.vx+b.vy*b.vy),b.x,b.y,b.n,k); break; }
@@ -415,7 +462,7 @@ let G=null;
 function newLobby(name,pid,local,level){
   return {phase:"lobby",code:Net.code,epoch:0,hostPid:pid,local:!!local,
     players:[{pid,name,connected:true},mkBot(level||2)],spectators:[],
-    opts:{guide:"full"},mode:"single",balls:[],turn:0,shooter:0,rot:[0,0],breaker:0,groups:[null,null],open:true,isBreak:true,
+    opts:{guide:"full"},mode:"single",rules:"eight",balls:[],turn:0,shooter:0,rot:[0,0],breaker:0,groups:[null,null],open:true,isBreak:true,
     ballInHand:true,kitchen:true,shotNo:0,lastShot:null,winner:null,msg:"",msgKind:"",msgSeq:0,scores:[0,0],log:[]};
 }
 const LVL_NAME={1:"Fácil",2:"Médio",3:"Difícil"};
@@ -451,11 +498,21 @@ function rack(){
   for(const s of slots) out.push({n:s.n,x:r3(s.x),y:r3(s.y),on:true});
   return out;
 }
+// Par e ímpar: 2 a 15 no triângulo (o meio, onde ficaria a 8, fica vazio) e a
+// 1 encostada na tabela da cabeceira, do lado oposto ao triângulo.
+const ACE_SPOT={x:R+0.3,y:H/2};
+function rackPar(){
+  const g=0.12, dx=Math.sqrt(3)*(R+g), dy=2*(R+g), nums=shuffle([2,3,4,5,6,7,8,9,10,11,12,13,14,15]);
+  const out=[{n:0,x:HEAD.x,y:HEAD.y,on:true},{n:1,x:ACE_SPOT.x,y:ACE_SPOT.y,on:true}];
+  for(let i=0;i<5;i++) for(let j=0;j<=i;j++){ if(i===2&&j===1) continue; out.push({n:nums.pop(),x:r3(FOOT.x+i*dx),y:r3(FOOT.y+(j-i/2)*dy),on:true}); }
+  return out;
+}
 function startGame(){
   G.cheers=[]; if(G.fun){ G.fun.bets={}; }
-  G.phase="play"; G.balls=rack(); G.rot=[0,0]; giveTurn(G.breaker); G.groups=[null,null]; G.open=true; G.isBreak=true;
+  G.phase="play"; G.balls=isPar(G)?rackPar():rack(); G.rot=[0,0]; giveTurn(G.breaker); G.groups=[null,null]; G.open=true; G.isBreak=true;
   G.ballInHand=true; G.kitchen=true; G.winner=null; G.lastShot=null;
-  setMsg(`${G.players[G.shooter].name} dá a saída: posicione a branca atrás da linha.`);
+  if(isPar(G)){ G.ballInHand=false; G.kitchen=false; setMsg(`${G.players[G.shooter].name} dá a saída: a branca fica no ponto do meio.`); }
+  else setMsg(`${G.players[G.shooter].name} dá a saída: posicione a branca atrás da linha.`);
 }
 function freeSpot(x,y,dirX){
   const ok=(px,py)=>G.balls.every(b=>!b.on||(b.x-px)**2+(b.y-py)**2>=(D+0.5)**2);
@@ -468,14 +525,19 @@ function validPlace(x,y,balls,kitchen){
   if(kitchen&&x>KITCHEN_X) return false;
   return balls.every(b=>!b.on||b.n===0||(b.x-x)**2+(b.y-y)**2>=(D+0.5)**2);
 }
-function needsCall(g,pi){ const mine=g.groups[pi]; return !g.open&&!!mine&&g.balls.every(b=>!b.on||grpOf(b.n)!==mine); }
+// onAce: o jogador já terminou as dele e agora é a bola final.
+function onAce(g,pi){ const mine=g.groups[pi]; return !g.open&&!!mine&&g.balls.every(b=>!b.on||grpOf(b.n,g)!==mine); }
+// Só na Bola 8 é preciso escolher a caçapa; no par e ímpar a 1 vale em qualquer uma.
+function needsCall(g,pi){ return !isPar(g)&&onAce(g,pi); }
 function legalTargets(g,pi){
-  if(g.isBreak||g.open) return g.balls.filter(b=>b.on&&b.n!==0&&b.n!==8).map(b=>b.n);
-  if(needsCall(g,pi)) return [8];
-  return g.balls.filter(b=>b.on&&grpOf(b.n)===g.groups[pi]).map(b=>b.n);
+  const ace=aceOf(g);
+  if(g.isBreak||g.open) return g.balls.filter(b=>b.on&&b.n!==0&&b.n!==ace).map(b=>b.n);
+  if(onAce(g,pi)) return [ace];
+  return g.balls.filter(b=>b.on&&grpOf(b.n,g)===g.groups[pi]).map(b=>b.n);
 }
 // Avalia a jogada sem mexer em G (usado pelo anfitrião e pelo robô)
 function evaluate(g,pi,start,res,called){
+  if(isPar(g)) return evalPar(g,pi,start,res);
   const ev=res.ev, mine=g.groups[pi];
   const remBefore=gr=>start.filter(b=>b.on&&grpOf(b.n)===gr).length;
   const clearedBefore=!g.open&&!!mine&&remBefore(mine)===0;
@@ -499,7 +561,77 @@ function evaluate(g,pi,start,res,called){
   if(result==="next"&&!foul&&madeOwn) result="again";
   return {foul,result,assign,cueIn,eight:!!eight,clearedBefore,eightK:eight?eight.k:-1,called};
 }
+/* Par e ímpar (regulamento de campeonato, com o que foi combinado na mesa):
+   - a primeira bola que cair sem falta, já na saída, define pares ou ímpares;
+   - falta (branca cair, não acertar bola, acertar primeiro a do adversário ou
+     a 1 antes da hora) tira da mesa a menor bola do adversário; a branca fica
+     onde parou e, se caiu, volta para o ponto do meio. Não há bola na mão;
+   - encaçapar bola do adversário conta para ele (bola dele que cai é dele);
+   - terminadas as suas, mata a 1 em qualquer caçapa e vence;
+   - a 1 caindo antes da hora perde. Caindo com falta depois de terminar as
+     suas: perde, a menos que o adversário ainda tenha 2 ou mais bolas; aí a 1
+     volta, sai a menor dele e a vez passa. Na saída ela só volta para o lugar. */
+function evalPar(g,pi,start,res){
+  const ev=res.ev, mine=g.groups[pi];
+  const left=(bs,gr)=>bs.filter(b=>b.on&&grpOf(b.n,g)===gr).length;
+  const clearedBefore=!g.open&&!!mine&&left(start,mine)===0;
+  const pocketed=ev.pocketed.map(x=>x.n), cueIn=pocketed.includes(0), ace=pocketed.includes(1);
+  let foul=null;
+  if(cueIn) foul="a branca caiu";
+  else if(ev.first===null) foul="a branca não tocou em nenhuma bola";
+  else if(g.isBreak){}
+  else if(g.open){ if(ev.first===1) foul="a 1 só vale no fim"; }
+  else if(clearedBefore){ if(ev.first!==1) foul="era preciso acertar a 1 primeiro"; }
+  else if(ev.first===1) foul="acertou a 1 antes de terminar as suas";
+  else if(grpOf(ev.first,g)!==mine) foul="acertou primeiro uma bola do adversário";
+  let assign=null;
+  if(g.open&&!foul){ const f=ev.pocketed.find(x=>x.n>1); if(f) assign=grpOf(f.n,g); }
+  const grp=assign||mine;
+  let result="next", aceBack=false;
+  if(ace){
+    if(g.isBreak) aceBack=true;
+    else if(clearedBefore&&!foul) result="win";
+    else if(clearedBefore&&left(res.balls,otherGrp(mine))>=2) aceBack=true;
+    else result="lose";
+  }
+  if(result==="next"&&!foul&&!!grp&&pocketed.some(n=>grpOf(n,g)===grp)) result="again";
+  return {foul,result,assign,cueIn,eight:ace,clearedBefore,aceBack,eightK:-1,called:-1};
+}
+function applyPar(pi,start,res,J){
+  const o=1-pi, me=G.players[G.shooter], wasBreak=G.isBreak, dbl=isDouble(G);
+  G.balls=res.balls.map(b=>({n:b.n,x:r3(b.x),y:r3(b.y),on:b.on}));
+  if(!J.foul&&(J.result==="again"||J.result==="win")) funPot(G.shooter);
+  if(J.result==="win"||J.result==="lose"){
+    const w=J.result==="win"?pi:o, wn=teamName(G,w), vb=dbl?"venceram":"venceu";
+    let why;
+    if(J.result==="win") why=dbl?`${me.name} matou a 1: ${wn} ${vb}!`:`${me.name} matou a 1 e venceu!`;
+    else if(!J.clearedBefore) why=`${me.name} deixou a 1 cair antes da hora. ${wn} ${vb}!`;
+    else why=`${me.name} encaçapou a 1 com falta (${J.foul}). ${wn} ${vb}!`;
+    G.phase="over"; G.winner=w; G.scores[w]++; G.breaker=1-G.breaker; G.isBreak=false;
+    funWin(w);
+    setMsg(why,J.result==="win"?"ok":"foul"); return;
+  }
+  const parts=[];
+  if(J.aceBack){ const e=G.balls.find(b=>b.n===1); const p=freeSpot(ACE_SPOT.x,ACE_SPOT.y,1); e.on=true; e.x=r3(p.x); e.y=r3(p.y); parts.push(wasBreak?"A 1 caiu na saída e voltou para o lugar dela.":"A 1 caiu com falta e voltou para o lugar dela."); }
+  if(J.assign){ G.groups[pi]=J.assign; G.groups[o]=otherGrp(J.assign); G.open=false; parts.push(dbl?`${teamName(G,pi)} ficam com as ${GRP_NAME[J.assign]}.`:`${me.name} fica com as ${GRP_NAME[J.assign]}.`); }
+  G.isBreak=false; G.ballInHand=false; G.kitchen=false;
+  const cb=G.balls.find(b=>b.n===0);
+  if(!cb.on){ const p=freeSpot(HEAD.x,HEAD.y,-1); cb.on=true; cb.x=r3(p.x); cb.y=r3(p.y); }
+  if(J.foul){
+    let t=`Falta de ${me.name}: ${J.foul}.`;
+    const og=G.groups[o], low=og?G.balls.filter(b=>b.on&&grpOf(b.n,G)===og).sort((a,b)=>a.n-b.n)[0]:null;
+    if(low){ low.on=false; t+=` Sai da mesa a ${low.n}, a menor de ${teamName(G,o)}.`; }
+    if(J.cueIn) t+=" A branca volta para o ponto do meio.";
+    giveTurn(o); parts.push(t+` Vez de ${G.players[G.shooter].name}.`);
+    setMsg(parts.join(" "),"foul");
+  } else if(J.result==="again"){
+    parts.push(`${me.name} continua.`); setMsg(parts.join(" "),"ok");
+  } else {
+    giveTurn(o); parts.push(`Vez de ${G.players[G.shooter].name}.`); setMsg(parts.join(" "));
+  }
+}
 function applyResult(pi,start,res,shot){
+  if(isPar(G)) return applyPar(pi,start,res,evaluate(G,pi,start,res,-1));
   const o=1-pi, me=G.players[G.shooter], wasBreak=G.isBreak, dbl=isDouble(G);
   const J=evaluate(G,pi,start,res,shot.called);
   G.balls=res.balls.map(b=>({n:b.n,x:r3(b.x),y:r3(b.y),on:b.on}));
@@ -517,7 +649,7 @@ function applyResult(pi,start,res,shot){
   }
   const parts=[];
   if(J.eight&&wasBreak){ const e=G.balls.find(b=>b.n===8); const p=freeSpot(FOOT.x,FOOT.y,1); e.on=true; e.x=r3(p.x); e.y=r3(p.y); parts.push("A 8 caiu na saída e voltou para a marca."); }
-  if(J.assign){ G.groups[pi]=J.assign; G.groups[o]=J.assign==="solid"?"stripe":"solid"; G.open=false; parts.push(dbl?`${teamName(G,pi)} ficam com as ${GRP_NAME[J.assign]}.`:`${me.name} fica com as ${GRP_NAME[J.assign]}.`); }
+  if(J.assign){ G.groups[pi]=J.assign; G.groups[o]=otherGrp(J.assign); G.open=false; parts.push(dbl?`${teamName(G,pi)} ficam com as ${GRP_NAME[J.assign]}.`:`${me.name} fica com as ${GRP_NAME[J.assign]}.`); }
   G.isBreak=false;
   if(J.foul){
     giveTurn(o); G.ballInHand=true; G.kitchen=wasBreak&&J.cueIn;
@@ -586,13 +718,17 @@ function bestQuality(balls,g,pi,cx,cy){
   let best=0; for(const n of legalTargetsFor(balls,g,pi)) for(let k=0;k<6;k++){ const c=candidate(balls,cx,cy,n,k); if(c&&c.q>best) best=c.q; } return best;
 }
 function legalTargetsFor(balls,g,pi){
-  const mine=g.groups[pi];
-  if(g.open||!mine) return balls.filter(b=>b.on&&b.n!==0&&b.n!==8).map(b=>b.n);
-  const own=balls.filter(b=>b.on&&grpOf(b.n)===mine).map(b=>b.n);
-  return own.length?own:[8];
+  const mine=g.groups[pi], ace=aceOf(g);
+  if(g.open||!mine) return balls.filter(b=>b.on&&b.n!==0&&b.n!==ace).map(b=>b.n);
+  const own=balls.filter(b=>b.on&&grpOf(b.n,g)===mine).map(b=>b.n);
+  return own.length?own:[ace];
 }
 async function botThink(pi){
   const g=G, lvl=g.players[g.shooter].level||2, balls=g.balls;
+  if(g.isBreak&&isPar(g)){ // a branca fica no ponto do meio: só mira e bate
+    const cb=balls.find(b=>b.n===0); let dx=FOOT.x-cb.x, dy=FOOT.y+(Math.random()*2-1)*6-cb.y; const L=Math.sqrt(dx*dx+dy*dy); dx/=L; dy/=L;
+    return {dx,dy,pow:0.9+Math.random()*0.1,sx:0,sy:-0.15,cx:cb.x,cy:cb.y,called:-1};
+  }
   if(g.isBreak){
     const cy=H/2+(Math.random()*2-1)*160, cx=KITCHEN_X-40-Math.random()*60;
     let dx=FOOT.x-cx, dy=FOOT.y+(Math.random()*2-1)*3-cy; const L=Math.sqrt(dx*dx+dy*dy); dx/=L; dy/=L;
@@ -622,7 +758,7 @@ async function botThink(pi){
       if(J.result==="win") sc=10000;
       else if(J.result==="lose") sc=-10000;
       else if(J.foul) sc=-500;
-      else if(J.result==="again"){ sc=200+c.q*50; if(lvl>=2){ const cb=res.balls.find(b=>b.n===0); const g2=Object.assign({},g,{groups:J.assign?(pi===0?[J.assign,J.assign==="solid"?"stripe":"solid"]:[J.assign==="solid"?"stripe":"solid",J.assign]):g.groups,open:g.open&&!J.assign}); sc+=120*bestQuality(res.balls,g2,pi,cb.x,cb.y); } }
+      else if(J.result==="again"){ sc=200+c.q*50; if(lvl>=2){ const cb=res.balls.find(b=>b.n===0); const g2=Object.assign({},g,{groups:J.assign?(pi===0?[J.assign,otherGrp(J.assign)]:[otherGrp(J.assign),J.assign]):g.groups,open:g.open&&!J.assign}); sc+=120*bestQuality(res.balls,g2,pi,cb.x,cb.y); } }
       else sc=c.q*40;
       if(!best||sc>best.sc) best={sc,shot,c};
       if(++sims%3===0) await sleep(0);
@@ -765,11 +901,11 @@ async function createRoom(name){
   }
   setStatus("homeStatus","Não consegui criar a sala. Tente de novo.",true);
 }
-function startLocal(name,level,saved,mode){
+function startLocal(name,level,saved,mode,rules){
   resetNet(); Net.role="host"; Net.local=true; Net.name=name; Net.code=null;
   sessionStorage.removeItem(SK+"room");
   if(saved){ G=saved; G.hostPid=myPid(); G.players[0].pid=myPid(); G.busyUntil=0; }
-  else { G=newLobby(name,myPid(),true,level); if(mode==="double") setMode(G,"double"); for(const p of G.players) if(p.bot) p.level=level; startGame(); }
+  else { G=newLobby(name,myPid(),true,level); if(rules==="par") G.rules="par"; if(mode==="double") setMode(G,"double"); for(const p of G.players) if(p.bot) p.level=level; startGame(); }
   hostBroadcast();
 }
 function becomeHostWith(peer,epoch){
@@ -876,6 +1012,7 @@ function hostAct(pid,a){
       break;
     case "botLevel": { const q=G.players[a.idx==null?1:a.idx]; if(isHost&&G.phase==="lobby"&&q&&q.bot&&[1,2,3].includes(a.level)) q.level=a.level; break; }
     case "guide": if(isHost&&(a.v==="full"||a.v==="short")) G.opts.guide=a.v; break;
+    case "rules": if(isHost&&G.phase==="lobby"&&(a.v==="eight"||a.v==="par")) G.rules=a.v; break;
     case "mode": if(isHost&&G.phase==="lobby"&&(a.v==="single"||a.v==="double")) setMode(G,a.v); break;
     case "rotate": // troca os parceiros: gira os lugares 1, 2 e 3
       if(isHost&&G.phase==="lobby"&&isDouble(G)){ const P=G.players; [P[1],P[2],P[3]]=[P[3],P[1],P[2]]; nameBots(G); }
@@ -1260,11 +1397,23 @@ function buildTable(){
   x.save(); x.globalAlpha=.07; x.fillStyle=noisePattern(x); x.fillRect(-48,-48,W+96,H+96); x.restore();
   x.strokeStyle="rgba(140,235,160,.2)"; x.lineWidth=3;
   for(let i=0;i<6;i++){ const sg=SEGS[i]; x.beginPath(); x.moveTo(sg.ax,sg.ay); x.lineTo(sg.bx,sg.by); x.stroke(); }
+  x.lineCap="round";
+  for(const q of NOSES){ const a1=Math.atan2(q.ry-q.y,q.rx-q.x), a2=Math.atan2(q.jy-q.y,q.jx-q.x), ccw=(q.rx-q.x)*(q.jy-q.y)-(q.ry-q.y)*(q.jx-q.x)<0; x.beginPath(); x.arc(q.x,q.y,q.r,a1,a2,ccw); x.stroke(); }
+  x.lineCap="butt";
   x.strokeStyle="rgba(0,0,0,.35)"; x.lineWidth=5;
   x.beginPath(); x.moveTo(CC,-46); x.lineTo(W-CC,-46); x.moveTo(CC,H+46); x.lineTo(W-CC,H+46); x.moveTo(-46,CC); x.lineTo(-46,H-CC); x.moveTo(W+46,CC); x.lineTo(W+46,H-CC); x.stroke();
-  // bocas e buracos
-  x.fillStyle="#0a0d0b";
-  const mouth=pts=>{ x.beginPath(); pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.closePath(); x.fill(); };
+  // bocas (pano) e buracos
+  // onde o contorno passa por uma ponta, ele contorna o arco do nariz
+  const mouth=pts=>{ x.beginPath(); let first=true; const to=(px,py)=>{ if(first){ x.moveTo(px,py); first=false; } else x.lineTo(px,py); };
+    pts.forEach((p,i)=>{ const q=NOSES.find(n=>Math.abs(n.px-p[0])<1e-6&&Math.abs(n.py-p[1])<1e-6);
+      if(!q){ to(p[0],p[1]); return; }
+      const pr=pts[(i+pts.length-1)%pts.length], cr=(p[0]-pr[0])*(q.ry-p[1])-(p[1]-pr[1])*(q.rx-p[0]);
+      const railFirst=Math.abs(cr)<1e-6*Math.hypot(p[0]-pr[0],p[1]-pr[1])*Math.hypot(q.rx-p[0],q.ry-p[1])+1e-9;
+      const A=railFirst?[q.rx,q.ry]:[q.jx,q.jy], B=railFirst?[q.jx,q.jy]:[q.rx,q.ry];
+      const a1=Math.atan2(A[1]-q.y,A[0]-q.x), a2=Math.atan2(B[1]-q.y,B[0]-q.x), ccw=(A[0]-q.x)*(B[1]-q.y)-(A[1]-q.y)*(B[0]-q.x)<0;
+      to(A[0],A[1]); x.arc(q.x,q.y,q.r,a1,a2,ccw); });
+    // a boca é o próprio pano da mesa indo até o buraco
+    x.closePath(); x.fillStyle=gr; x.fill(); x.save(); x.globalAlpha=.07; x.fillStyle=noisePattern(x); x.fill(); x.restore(); };
   const m=48;
   mouth([[CC,0],[CC-m,-m],[-m,-m],[-m,CC-m],[0,CC],[0,0]]);
   mouth([[W-CC,0],[W-CC+m,-m],[W+m,-m],[W+m,CC-m],[W,CC],[W,0]]);
@@ -1607,7 +1756,7 @@ function renderHud(){
     const pb=chip.querySelector(".pballs"); pb.replaceChildren();
     const gr=d.groups[i];
     if(!gr) pb.append(d.phase==="play"?"Mesa aberta":"");
-    else { const nums=gr==="solid"?[1,2,3,4,5,6,7]:[9,10,11,12,13,14,15]; const on=new Set(d.balls.filter(b=>b.on).map(b=>b.n)); for(const n of nums) pb.append(miniBall(n,!on.has(n))); if(nums.every(n=>!on.has(n))) pb.append(miniBall(8,!on.has(8))); }
+    else { const nums=GRP_NUMS[gr], ace=aceOf(d); const on=new Set(d.balls.filter(b=>b.on).map(b=>b.n)); for(const n of nums) pb.append(miniBall(n,!on.has(n))); if(nums.every(n=>!on.has(n))) pb.append(miniBall(ace,!on.has(ace))); }
     for(const j of teamMembers(d,i)){ const p=d.players[j]; if(!p.bot&&!p.connected&&S.me<0&&d.phase==="play") pb.append(h("button",{class:"btn small",style:"margin-left:6px",onclick:()=>send({type:"takeSeat",idx:j})},`Entrar no lugar de ${p.name}`)); }
   }
   const st=$("status"); let main="", sub="";
@@ -1615,8 +1764,9 @@ function renderHud(){
   else if(A.running||S.waitShot){ main=""; }
   else if(myTurn()){
     if(S.placing) { main="Bola na mão"; sub=d.kitchen?"Arraste a branca (atrás da linha) e clique para soltar":"Arraste a branca para onde quiser e clique para soltar"; }
+    else if(isPar(d)&&onAce(d,d.turn)) { main="Sua vez: agora é a 1"; sub="Ela vale em qualquer caçapa. Puxe o taco e solte."; }
     else if(needsCall(d,d.turn)) { main="Sua vez: agora é a 8"; sub=S.called>=0?"Caçapa escolhida (clique em outra para trocar). Puxe o taco e solte.":"Clique perto da caçapa onde a 8 vai cair"; }
-    else { main="Sua vez"; sub=d.groups[d.turn]?`Suas: ${GRP_NAME[d.groups[d.turn]]}`:(d.isBreak?"Saída: bata forte no triângulo":"Mesa aberta: qualquer bola menos a 8"); sub+=" · clique, puxe para trás e solte"; if(d.ballInHand) sub+=" · clique na branca para mudá-la de lugar"; }
+    else { main="Sua vez"; sub=d.groups[d.turn]?`Suas: ${GRP_NAME[d.groups[d.turn]]}`:(d.isBreak?"Saída: bata forte no triângulo":`Mesa aberta: qualquer bola menos a ${aceOf(d)}`); sub+=" · clique, puxe para trás e solte"; if(d.ballInHand) sub+=" · clique na branca para mudá-la de lugar"; }
   } else if(d.phase==="play"){
     const p=d.players[d.shooter]; main=`Vez de ${p.name}`; if(p.bot||!p.connected) sub=S.raim&&S.raim.think?"pensando…":""; if(S.me<0) sub=(sub?sub+" · ":"")+"você está assistindo";
   }
@@ -1642,9 +1792,11 @@ function renderLobby(){
   const opts=$("lobbyOpts"); opts.replaceChildren();
   const msel=h("select",{"aria-label":"Modo de jogo",disabled:!host}); for(const [v,l] of [["single","1 contra 1"],["double","Duplas (2 contra 2, a vez alterna entre os parceiros)"]]){ const o=h("option",{value:v},l); if((d.mode||"single")===v) o.selected=true; msel.append(o); }
   msel.onchange=()=>send({type:"mode",v:msel.value});
+  const rsel=h("select",{"aria-label":"Regras",disabled:!host}); for(const [v,l] of [["eight","Bola 8 (lisas e listradas)"],["par","Par e ímpar (a bola 1 é o ás)"]]){ const o=h("option",{value:v},l); if((d.rules||"eight")===v) o.selected=true; rsel.append(o); }
+  rsel.onchange=()=>send({type:"rules",v:rsel.value});
   const gsel=h("select",{"aria-label":"Linha de mira",disabled:!host}); for(const [v,l] of [["full","Linha de mira completa (mostra o caminho das bolas)"],["short","Linha de mira curta (mais difícil)"]]){ const o=h("option",{value:v},l); if(d.opts.guide===v) o.selected=true; gsel.append(o); }
   gsel.onchange=()=>send({type:"guide",v:gsel.value});
-  opts.append(h("label",null,"Modo"),msel,h("label",null,"Mira (vale para a mesa toda)"),gsel);
+  opts.append(h("label",null,"Regras"),rsel,h("label",null,"Modo"),msel,h("label",null,"Mira (vale para a mesa toda)"),gsel);
   if(dbl&&host) opts.append(h("button",{class:"btn small",style:"margin-top:8px",onclick:()=>send({type:"rotate"})},"Trocar parceiros"));
   $("specList").textContent=d.spectators.length?"Plateia: "+d.spectators.map(s=>s.name).join(", "):"";
   $("btnStart").classList.toggle("hidden",!host);
@@ -1706,7 +1858,7 @@ const GAG_ORDER=["tomate","ovo","torta","chinelo","rosa","confete"];
 const SPEC_ACTS=new Set(["bet","armChallenge","armAccept","armBot","armCancel","armPull"]);
 const ARM_K=0.03;
 function newFun(){ return {bets:{},arm:null}; }
-function champLocked(){ return !!G&&G.phase==="play"&&!G.open&&(needsCall(G,0)||needsCall(G,1)); }
+function champLocked(){ return !!G&&G.phase==="play"&&!G.open&&(onAce(G,0)||onAce(G,1)); }
 function addPts(pid,n){
   G.funScores=G.funScores||{};
   const s=G.spectators.find(x=>x.pid===pid);
@@ -1757,7 +1909,7 @@ function hostSpecAct(pid,a){
       const t=a.target; if(typeof t!=="number") return;
       const b=F.bets[pid]||(F.bets[pid]={next:null,champ:null});
       if(a.kind==="next"){ if(!G.players[t]) return; b.next=t; }
-      else if(a.kind==="champ"){ if(t!==0&&t!==1) return; if(champLocked()) return err("Os palpites de vencedor fecharam: alguém já está na 8."); b.champ=t; }
+      else if(a.kind==="champ"){ if(t!==0&&t!==1) return; if(champLocked()) return err(`Os palpites de vencedor fecharam: alguém já está na ${aceOf(G)}.`); b.champ=t; }
       funBroadcast(); return;
     }
     case "armChallenge": {
@@ -1991,7 +2143,7 @@ function renderSpec(){
     else {
       body.append(q("Quem encaçapa a próxima bola?","vale 1 ponto"));
       d.players.forEach((p,i)=>body.append(h("button",{class:"pick"+(F.myNext===i?" on":""),onclick:()=>send({type:"bet",kind:"next",target:i})},p.name)));
-      body.append(q("Quem vence a partida?",F.champLocked?"fechado: alguém já está na 8":"vale 3 pontos"));
+      body.append(q("Quem vence a partida?",F.champLocked?`fechado: alguém já está na ${aceOf(d)}`:"vale 3 pontos"));
       [0,1].forEach(t=>body.append(h("button",{class:"pick"+(F.myChamp===t?" on":""),disabled:F.champLocked?"":null,onclick:()=>send({type:"bet",kind:"champ",target:t})},dbl?teamName(d,t):d.players[t].name)));
     }
     body.append(h("div",{class:"line"},F.scores&&F.scores.length?"Placar da plateia: "+F.scores.map(e=>`${e.name} ${e.pts}`).join(" · "):"Placar da plateia: ninguém pontuou ainda."));
@@ -2197,7 +2349,7 @@ function refreshResume(){
   if(saved&&saved.phase==="play"){ b.textContent="Continuar a partida contra o robô"; b.classList.remove("hidden"); b.onclick=()=>startLocal(saved.players[0].name,saved.players[1].level,saved); }
   else b.classList.add("hidden");
 }
-$("btnBot").onclick=()=>{ audio(); const n=getName(); if(n) startLocal(n,+$("lvlIn").value,null,$("modeIn").value); };
+$("btnBot").onclick=()=>{ audio(); const n=getName(); if(n) startLocal(n,+$("lvlIn").value,null,$("modeIn").value,$("rulesIn").value); };
 $("btnCreate").onclick=()=>{ audio(); const n=getName(); if(n) createRoom(n); };
 $("btnJoin").onclick=()=>{ audio(); const n=getName(), c=n&&getCode(); if(c) joinRoom(c,n); };
 $("btnWatch").onclick=()=>{ audio(); const n=getName(), c=n&&getCode(); if(c) joinRoom(c,n,{spectate:true}); };
