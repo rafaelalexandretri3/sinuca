@@ -99,9 +99,11 @@ plateia também pode clicar em **Entrar no lugar**.
   sai abafada e macia, como bola em borracha forrada de pano, e não estalada
   como em madeira. O som vem do lado da mesa onde aconteceu, e o rolar das
   bolas acompanha a velocidade.
-- A música de fundo é uma jiga animada, no clima de bar irlandês (flauta,
-  violino, piano e tambor), composta para o jogo e tocada na hora pelo
-  próprio navegador, sem arquivo de áudio. O botão **🎵 Música** liga e desliga; o **Som** desliga tudo.
+- A música de fundo é "Crowded Pub", uma música animada de bar, gravada e
+  guardada dentro do próprio arquivo; ela repete sem emenda. O botão
+  **🎵 Música** liga e desliga. O botão **Som** abre o volume: um controle
+  para os efeitos, outro para a música e um botão para silenciar tudo. O
+  navegador lembra a escolha.
 - A biblioteca de conexão (PeerJS 1.5.5, licença MIT) está embutida no
   arquivo, igual ao Soma Nove; as salas passam pelo servidor público
   0.peerjs.com.
@@ -120,6 +122,10 @@ Gravações do [Freesound](https://freesound.org), todas com licença CC0
 - "B_1 pool ball falling.wav", de Yarmonics
 - "Pool Ball Sinking", de ChloePieterse
 - "Inside_Pool_Table.WAV", de AmberdeMeillon
+
+Música do [OpenGameArt](https://opengameart.org), também CC0:
+
+- "Crowded Pub" (versão 2025), de Bobjt
 
 ## Limites conhecidos
 
