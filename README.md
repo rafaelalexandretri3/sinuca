@@ -94,9 +94,17 @@ plateia também pode clicar em **Entrar no lugar**.
 - O estalo entre as bolas e a tacada são gravações reais de sinuca,
   recortadas e guardadas dentro do próprio arquivo. A força da batida muda o
   volume e deixa o som um pouco mais abafado quando a batida é fraca, como na
-  mesa de verdade. A tabela, a caçapa e a bola correndo na canaleta até a
-  gaveta são sintetizadas. O som vem do lado da mesa onde aconteceu, e o
-  rolar das bolas acompanha a velocidade.
+  mesa de verdade. A batida na tabela, a bola caindo na caçapa e a bola
+  correndo na canaleta até a gaveta também são gravações. A batida na tabela
+  sai abafada e macia, como bola em borracha forrada de pano, e não estalada
+  como em madeira. O som vem do lado da mesa onde aconteceu, e o rolar das
+  bolas acompanha a velocidade.
+- A música de fundo é uma jiga animada, no clima de bar irlandês (flauta,
+  violino, piano e tambor), composta para o jogo e tocada na hora pelo
+  próprio navegador, sem arquivo de áudio. O botão **🎵 Música** liga e desliga; o **Som** desliga tudo.
+- A biblioteca de conexão (PeerJS 1.5.5, licença MIT) está embutida no
+  arquivo, igual ao Soma Nove; as salas passam pelo servidor público
+  0.peerjs.com.
 
 ## Créditos dos sons
 
@@ -108,9 +116,10 @@ Gravações do [Freesound](https://freesound.org), todas com licença CC0
 - "pool_break.wav", de reg7783
 - "SPRTIndor_Billiards Cue Strike x 3", de harrisonlace
 - "BILLIARD pool shots- CsG.wav", de csaszi
-- A biblioteca de conexão (PeerJS 1.5.5, licença MIT) está embutida no
-  arquivo, igual ao Soma Nove; as salas passam pelo servidor público
-  0.peerjs.com.
+- "pool-ball-bounce-off-rail.wav", de mccarthy
+- "B_1 pool ball falling.wav", de Yarmonics
+- "Pool Ball Sinking", de ChloePieterse
+- "Inside_Pool_Table.WAV", de AmberdeMeillon
 
 ## Limites conhecidos
 
